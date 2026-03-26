@@ -1,0 +1,65 @@
+services:
+
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - JWT_SECRET=your_super_secret_key_change_this_in_production
+      - MONGODB_URI=mongodb://mongoadmin:mongopassword@host.docker.internal:27017/smart-meal?authSource=admin
+    networks:
+      - smart-meal-network
+
+  meal-service:
+    build: ./services/meal-service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - MONGODB_URI=mongodb://mongoadmin:mongopassword@host.docker.internal:27017/smart-meal?authSource=admin
+    networks:
+      - smart-meal-network
+
+  planner-service:
+    build: ./services/planner-service
+    ports:
+      - "3003:3003"
+    environment:
+      - PORT=3003
+      - MEAL_SERVICE_URL=http://meal-service:3002
+      - MONGODB_URI=mongodb://mongoadmin:mongopassword@host.docker.internal:27017/smart-meal?authSource=admin
+    depends_on:
+      - meal-service
+    networks:
+      - smart-meal-network
+
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=your_super_secret_key_change_this_in_production
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - MEAL_SERVICE_URL=http://meal-service:3002
+      - PLANNER_SERVICE_URL=http://planner-service:3003
+    depends_on:
+      - auth-service
+      - meal-service
+      - planner-service
+    networks:
+      - smart-meal-network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api-gateway
+    networks:
+      - smart-meal-network
+
+networks:
+  smart-meal-network:
+    driver: bridge

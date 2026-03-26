@@ -1,0 +1,6 @@
+[
+  { "id": 1, "name": "Grilled Chicken", "calories": 400 },
+  { "id": 2, "name": "Veg Salad", "calories": 200 },
+  { "id": 3, "name": "Pasta", "calories": 500 },
+  { "id": 4, "name": "Oats Breakfast", "calories": 250 }
+]
